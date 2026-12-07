@@ -24,7 +24,11 @@ data class Strategy(
     val services: List<Service> = Service.entries,
     val telegramEnabled: Boolean = true,
     /** Experimental opt-in: reject UDP/443 to encourage HTTPS over TCP. */
-    val forceTcpForHttps: Boolean = false
+    val forceTcpForHttps: Boolean = false,
+    /** Supported Android stream-mode subset of a zapret2 --lua-desync argument.
+     * Only multisplit with pos=N,midsld is implemented; no raw fake packets. */
+    val zapret2LuaDesync: String? = null,
+    val zapret2HostDomains: List<String> = emptyList()
 )
 
 enum class DesyncMethod { FAKE, MULTISPLIT, FAKEDSPLIT, SYNDATA, MULTIDISORDER, HOSTFAKESPLIT }

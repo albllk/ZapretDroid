@@ -32,6 +32,32 @@ object StrategyPresets {
         forceTcpForHttps = true
     )
 
+    /** Android socket adaptation of a documented zapret2 multisplit profile.
+     * These ARE NOT nfqws2 packet-level strategies. The kernel can still
+     * coalesce write() operations, so DPI bypass is not guaranteed. */
+    val ZAPRET2_STREAM_MULTISPLIT = Strategy(
+        id = "zapret2_stream_multisplit",
+        name = "zapret2 multisplit (Android, тест)",
+        description = "Из zapret2: multisplit:pos=2,midsld; делит TCP-запись TLS ClientHello по имени сайта. Без поддельных пакетов",
+        tcpPorts = listOf(443, 8443),
+        udpPorts = emptyList(),
+        dpiDesync = emptyList(),
+        zapret2LuaDesync = "multisplit:pos=2,midsld",
+        zapret2HostDomains = listOf(
+            "youtube.com", "youtu.be", "youtube-nocookie.com", "googlevideo.com",
+            "ytimg.com", "youtubei.googleapis.com", "googleapis.com",
+            "gstatic.com", "google.com"
+        ),
+        telegramEnabled = false
+    )
+
+    val ZAPRET2_STREAM_MULTISPLIT_TCP = ZAPRET2_STREAM_MULTISPLIT.copy(
+        id = "zapret2_stream_multisplit_tcp",
+        name = "zapret2 multisplit + TCP (тест)",
+        description = "То же multisplit, но UDP/443 отклоняется для попытки перехода QUIC → TCP",
+        forceTcpForHttps = true
+    )
+
     val GENERAL = Strategy(
         id = "general",
         name = "General",
@@ -245,7 +271,8 @@ object StrategyPresets {
     )
 
     val ALL: List<Strategy> = listOf(
-        PASSTHROUGH, TLS_FRAGMENT, TLS_FRAGMENT_TCP, GENERAL,
+        PASSTHROUGH, ZAPRET2_STREAM_MULTISPLIT, ZAPRET2_STREAM_MULTISPLIT_TCP,
+        TLS_FRAGMENT, TLS_FRAGMENT_TCP, GENERAL,
         ALT1, ALT2, ALT3, ALT4, ALT5,
         ALT6, ALT7, ALT8, ALT9, ALT10,
         ALT11, ALT12,

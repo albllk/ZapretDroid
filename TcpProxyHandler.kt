@@ -117,10 +117,16 @@ class TcpProxyHandler(
                                     // the complete TLS record has arrived.
                                     val ready = firstFlight.push(missing)
                                     if (ready != null) {
-                                        out.write(ready)
-                                        out.flush()
+                                        val plan = Zapret2StreamCompat.plan(ready, strategy)
+                                        if (plan != null) {
+                                            Zapret2StreamCompat.transmit(out, ready, plan)
+                                            onLog("zapret2 stream multisplit: ${plan.host} at ${plan.positions.joinToString()}")
+                                        } else {
+                                            out.write(ready)
+                                            out.flush()
+                                        }
                                         if (firstFlight.didFragment && session.firstClientPayload) {
-                                            onLog("TLS ClientHello fragmented on port $dstPort")
+                                            onLog("TLS ClientHello record fragmented on port $dstPort")
                                         }
                                         session.firstClientPayload = false
                                     }
@@ -177,7 +183,7 @@ class TcpProxyHandler(
                 key, (clientIsn + 1) and SEQ_MASK,
                 (serverIsn + 1) and SEQ_MASK, serverIsn, socket
             )
-            if (TrafficPolicy.useTlsRecordFragmentation(strategy, dstPort)) {
+            if (TrafficPolicy.useFirstFlightBuffer(strategy, dstPort)) {
                 session.firstFlight = TlsFirstFlightBuffer(strategy)
             }
             activeConnections[key] = session

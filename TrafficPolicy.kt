@@ -14,6 +14,10 @@ object TrafficPolicy {
         (strategy.id == "tls_fragment" || strategy.id == "tls_fragment_tcp") &&
             destinationPort in strategy.tcpPorts
 
+    fun useFirstFlightBuffer(strategy: Strategy, destinationPort: Int): Boolean =
+        useTlsRecordFragmentation(strategy, destinationPort) ||
+            (strategy.zapret2LuaDesync != null && destinationPort in strategy.tcpPorts)
+
     fun rejectQuic(strategy: Strategy, destinationPort: Int): Boolean =
         strategy.forceTcpForHttps && destinationPort == 443
 

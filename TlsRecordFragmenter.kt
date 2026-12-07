@@ -66,7 +66,7 @@ object TlsRecordFragmenter {
     }
 
     /** Range is (start, length) of SNI host bytes inside the original record. */
-    private fun findSniHostRange(data: ByteArray, limit: Int): Pair<Int, Int>? {
+    internal fun findSniHostRange(data: ByteArray, limit: Int): Pair<Int, Int>? {
         var p = 5 + 4 + 2 + 32 // record + handshake + legacy_version + random
         if (p >= limit) return null
         val sessionIdLen = data[p].toInt() and 0xFF
@@ -133,7 +133,9 @@ class TlsFirstFlightBuffer(private val strategy: Strategy) {
         if (expected == null || (expected > 0 && all.size < expected)) return null
         finished = true
         pending.reset()
-        val transformed = if (expected > 0) {
+        // zapret2 stream mode segments the ORIGINAL byte stream into separate
+        // socket writes. It must not also rewrite TLS record boundaries.
+        val transformed = if (expected > 0 && strategy.zapret2LuaDesync == null) {
             TlsRecordFragmenter.splitClientHello(all, strategy.splitPos)
         } else null
         if (transformed != null) {

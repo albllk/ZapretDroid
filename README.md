@@ -156,3 +156,16 @@ Android-порт [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/z
 Эти режимы **не являются zapret2/nfqws2** и не обещают обход YouTube. Некоторые
 сети блокируют сервисы даже при таком разбиении. Подробные инструкции и
 ограничения в [RELEASE_NOTES_1.2.md](RELEASE_NOTES_1.2.md).
+
+## Zapret2 stream adaptation (v1.3 experimental)
+
+The `zapret2 multisplit (Android, тест)` profiles interpret a narrow subset of
+zapret2's `--lua-desync=multisplit:pos=2,midsld` specification on the existing
+rootless TCP socket bridge. This is **not the original nfqws2 engine**, does not
+run Lua, cannot inject arbitrary raw packets and cannot reproduce `fake`,
+`seqovl`, `badseq`, `multidisorder`, or checksum tricks. The Android kernel may
+merge separate socket writes. Bypassing YouTube is not guaranteed.
+
+See [RELEASE_NOTES_1.3.md](RELEASE_NOTES_1.3.md) for what is implemented,
+verified and not verified. Upstream documentation:
+https://github.com/bol-van/zapret2

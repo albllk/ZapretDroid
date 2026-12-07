@@ -140,6 +140,11 @@ class ZapretVpnService : VpnService() {
             log("Experimental TLS record fragmentation enabled")
             if (strategy.forceTcpForHttps) log("UDP/443 rejected to encourage TCP fallback")
         }
+        if (strategy.zapret2LuaDesync != null) {
+            log("zapret2 Android stream adaptation: ${strategy.zapret2LuaDesync}")
+            log("Not nfqws2: fake/TTL/badseq/seqovl and Lua execution are NOT available")
+            if (strategy.forceTcpForHttps) log("UDP/443 rejected: some apps may not fall back to TCP")
+        }
         if (strategy.id == "passthrough") {
             log("Diagnostic mode: DPI changes disabled")
         } else {
