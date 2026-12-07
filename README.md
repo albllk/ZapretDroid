@@ -141,3 +141,18 @@ Android-порт [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/z
 Сборка: **Actions → Build ZapretDroid APK → Run workflow**, затем скачайте
 артефакт `ZapretDroid-debug-APK`. При `push` изменений исходников сборка
 теперь запускается автоматически. GitHub Actions сначала запускает unit-тесты.
+
+
+## Экспериментальные профили 1.2
+
+В дополнение к режиму «Проверка интернета (без обхода)» добавлены два
+экспериментальных режима для Android без root:
+
+- **TLS fragmentation (эксперимент)**: первое сообщение TLS ClientHello
+  разделяется на две TLS-записи, если пришло одним TLS-record
+- **TLS fragmentation + TCP (эксперимент)**: то же действие, а UDP/443 получает
+  ICMP Port Unreachable, чтобы совместимые приложения могли перейти на TCP
+
+Эти режимы **не являются zapret2/nfqws2** и не обещают обход YouTube. Некоторые
+сети блокируют сервисы даже при таком разбиении. Подробные инструкции и
+ограничения в [RELEASE_NOTES_1.2.md](RELEASE_NOTES_1.2.md).
